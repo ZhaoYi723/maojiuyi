@@ -383,44 +383,13 @@
   }
   .helper b{font-weight:400; color:rgba(220,226,231,.55);}
 
-  /* ================= 手机端适配 ================= */
+  /* ================= 手机端：保留机身外框，等比缩放 ================= */
   @media (max-width:600px){
     html,body{overscroll-behavior:none;}
-    .page{display:block; background:#0A0B0C;}
-    .page::after{display:none;}
-    .stage{width:100%; height:100%;}
-    .device{
-      width:100vw; height:100vh; height:100dvh; padding:0;
-      border-radius:0; background:#000; box-shadow:none; zoom:1;
-    }
-    .screen{width:100%; height:100%; border-radius:0;}
-    .island,.homebar,.helper,.statusbar{display:none;}
-
-    /* 来电：纵向居中，不再依赖固定 top */
-    .callLayer{display:flex; flex-direction:column; justify-content:center;}
-    .callcard{position:relative; left:auto; right:auto; top:auto; margin:0 18px; padding:22px 20px 18px;}
-    .avatar-wrap{height:100px; margin-top:10px;}
-    .avatar{width:100px; height:100px;}
-    .ring.r1{width:122px; height:122px;}
-    .ring.r2{width:154px; height:154px;}
-    .cc-name{margin-top:14px; font-size:26px;}
-    .slide{margin-top:18px;}
-    .ignore{position:relative; left:auto; top:auto; transform:none; margin:22px auto 0;}
-    .ignore:active{transform:scale(.97);}
-    .lockbg .clock{font-size:46px; top:calc(30px + env(safe-area-inset-top));}
-    .lockbg .date{top:calc(88px + env(safe-area-inset-top));}
-
-    /* 主页 */
-    .topbar{top:calc(50px + env(safe-area-inset-top));}
-    .callbar{top:calc(52px + env(safe-area-inset-top));}
-    .banner{height:200px;}
-    .profileLayer{--cardTop:145px;}
-    .card{
-      overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
-      padding-bottom:calc(24px + env(safe-area-inset-bottom));
-    }
-    .card::-webkit-scrollbar{width:0; height:0;}
+    .helper{display:none;}          /* 外框下面那行提示，手机上不占地方 */
   }
+  /* 任何屏幕都让整机完整可见（横屏手机、小窗口也适用） */
+
 </style>
 </head>
 <body>
@@ -640,7 +609,8 @@
     const x = (e.touches ? e.touches[0].clientX : e.clientX);
     if(Math.abs(x - startX) > 6) moved = true;
     const p0 = Number(slide.dataset.base || 0) / TRAVEL;
-    setP(p0 + (x - startX) / TRAVEL);
+    const k = screen.getBoundingClientRect().width / 390;   // 手机端整体缩放后的比例
+    setP(p0 + (x - startX) / (TRAVEL * k));
     if(p > THRESHOLD){
       hint.textContent = '已到接听位 · 松手即接通';
     }else{
@@ -765,6 +735,18 @@
     ntBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     ntSub.textContent = open ? '收起' : '展开';
   });
+
+  /* ---------- 手机端等比缩放（外框完整保留） ---------- */
+  const deviceEl = document.querySelector('.device');
+  function fitDevice(){
+    deviceEl.style.transform = 'none';
+    const r = deviceEl.getBoundingClientRect();   // 未缩放前的真实显示尺寸（含 zoom）
+    const s = Math.min((window.innerWidth - 16) / r.width, (window.innerHeight - 16) / r.height, 1);
+    if(s < 0.999) deviceEl.style.transform = 'scale(' + s.toFixed(4) + ')';
+  }
+  fitDevice();
+  window.addEventListener('resize', fitDevice);
+  window.addEventListener('orientationchange', function(){ setTimeout(fitDevice, 120); });
 
   /* ---------- 键盘 ---------- */
   window.addEventListener('keydown', function(e){
