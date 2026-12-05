@@ -1,6 +1,8 @@
 name: Bootstrap index.html
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -11,15 +13,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check if index.html missing
+        id: check
+        run: |
+          if [ -f index.html ]; then echo "exists=1" >> $GITHUB_OUTPUT; else echo "exists=0" >> $GITHUB_OUTPUT; fi
       - name: Fetch page
+        if: steps.check.outputs.exists == '0'
         run: |
           curl -fsSL --retry 3 --max-time 120 -o index.html "https://aka.doubaocdn.com/s/qYyFmRRfT7"
           ls -l index.html
           grep -q "毛酒一" index.html
       - name: Commit
+        if: steps.check.outputs.exists == '0'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html
-          git commit -m "Add index.html" || echo "nothing to commit"
+          git commit -m "Add index.html"
           git push
