@@ -1,0 +1,26 @@
+name: sync-index
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch page and commit
+        run: |
+          curl -sSL -o index.html "https://aka.doubaocdn.com/s/1UOY2V1HHi"
+          ls -l index.html
+          git config user.name "sync-bot"
+          git config user.email "sync-bot@users.noreply.github.com"
+          if git diff --quiet index.html; then
+            echo "no change"
+          else
+            git add index.html
+            git commit -m "chore: 手机端改为保留机身外框
+"
+            git push
+          fi
