@@ -1,0 +1,28 @@
+name: diag
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe Pages API
+        run: |
+          H1="Authorization: Bearer ${{ github.token }}"
+          curl -s -H "$H1" -H "Accept: application/vnd.github+json" https://api.github.com/repos/${{ github.repository }}/pages -o diag-pages.json
+          curl -s -H "$H1" https://api.github.com/repos/${{ github.repository }}/pages/builds/latest -o diag-build.json
+          curl -s -H "$H1" "https://api.github.com/repos/${{ github.repository }}/actions/runs?per_page=5" -o diag-runs.json
+          ls -l diag-*.json
+      - name: Commit diag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add diag-pages.json diag-build.json diag-runs.json
+          git commit -m "diag snapshot" || echo none
+          git push
