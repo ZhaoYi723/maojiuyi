@@ -1,0 +1,31 @@
+name: sync-index
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Fetch page from CDN
+        run: |
+          set -eu
+          curl -fsSL -o index.html "https://aka.doubaocdn.com/s/ZSLi9d47nD"
+          ls -l index.html
+      - name: Commit and push if changed
+        run: |
+          set -eu
+          git config user.name "Sky"
+          git config user.email "18850400340@163.com"
+          if git diff --quiet -- index.html; then
+            echo "no change"
+          else
+            git add index.html
+            git commit -m "update index.html"
+            git push origin HEAD:main
+          fi
