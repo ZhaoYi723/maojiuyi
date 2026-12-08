@@ -1,36 +1,26 @@
 name: sync-index
+
 on:
   push:
-    paths:
-      - '.sync-trigger'
-  workflow_dispatch:
+    branches: [main]
+
 permissions:
   contents: write
-  pages: write
-  id-token: write
+
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download html
+      - name: Fetch html from CDN
         run: |
           curl -fsSL -o index.html "https://aka.doubaocdn.com/s/5BUVCerUfu"
           ls -l index.html
           sha1sum index.html
-      - name: Ensure Pages site (source: GitHub Actions)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/${{ github.repository }}/pages)
-          echo "pages status: $code"
-          if [ "$code" = "404" ]; then
-            curl -sS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/${{ github.repository }}/pages -d '{"build_type":"workflow"}' || true
-          fi
       - name: Commit and push
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "sync-bot"
+          git config user.email "sync-bot@users.noreply.github.com"
           git add index.html
-          git commit -m "deploy: sync index.html from CDN" || echo "no change"
-          git push origin HEAD:main
+          git commit -m "deploy: sync index.html" || true
+          git push
