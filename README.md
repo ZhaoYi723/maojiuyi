@@ -1,13 +1,29 @@
 # 陪玩档案 · 毛酒一
 
-手机里套一层手机 UI 的互动资料页：来电 → 滑动接听 / 忽略来电（闪黑 + 眼睛 + 屏幕故障）→ 陪玩主页。
+手机里套一层手机 UI 的互动资料页：来电 → 滑动接听 / 点击挂断（闪黑 + 眼睛 + 屏幕故障）→ 陪玩主页。
 
-- 页面：`index.html`（单文件，两张素材图已内嵌，本地双击即可打开）
-- 手机宽度 ≤600px 时自动切换为全屏版（去掉手机模型边框）
+## 页面
 
-## 启用在线访问（只需一次）
+- `index.html`：单文件，全部图片以 base64 内嵌，本地双击即可打开。
+- 手机端整机等比缩放，保留外层手机模型（不做「去掉外框铺满全屏」）。
 
-仓库 Settings → Pages → Build and deployment → Source 选 **GitHub Actions** 并保存，
-然后在 Actions 里对 `Deploy to GitHub Pages` 点一次 **Run workflow**。
+## 主页板块
 
-之后每次 push 到 `main` 都会自动重新发布，地址：https://zhaoyi723.github.io/maojiuyi/
+1. **看这里** — 下单须知，折叠展开。
+2. **只言片语** — 话术截图，一行两列（末行居中），最后一张为整行横幅。
+3. **他人注解** — 板评截图，一行两列。
+
+点任意缩略图开大图；点图片外、右上角 ✕ 或按 Esc 关闭。
+
+## 交互与兼容
+
+- 来电页：拖拽滑块接听，或轻点轨道直接接听；「点击挂断」走闪黑 → 眼睛 → 故障动效后进入主页。
+- 触摸走 touch 事件并显式 `passive:false`，避免 iOS Safari 上页面滚动抢走手势；不再使用 `setPointerCapture`（iOS 上会中断手势）。
+- 设备缩放对 `getBoundingClientRect` 做了 0 / NaN 兜底，iOS 地址栏变化通过 `visualViewport` 重新测量。
+- 视口禁用双击缩放，避免误触导致坐标错位。
+
+## 在线访问
+
+https://zhaoyi723.github.io/maojiuyi/
+
+仓库 Settings → Pages → Source 已设为 **GitHub Actions**，push 到 `main` 会自动重新部署。
